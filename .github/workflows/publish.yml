@@ -18,7 +18,7 @@ jobs:
           persist-credentials: false
       - run: npm install
       - id: get-secrets
-        uses: grafana/shared-workflows/actions/get-vault-secrets@main
+        uses: grafana/shared-workflows/actions/get-vault-secrets@9db747257befb42b5a69e806d2eb3f722110e0e0 # get-vault-secrets/v2.2.1
         with:
           # Secrets placed in the ci/repo/grafana/<repo>/<path> path in Vault
           repo_secrets: |
@@ -27,13 +27,13 @@ jobs:
       - name: Publish to Open VSX
         uses: HaaLeo/publish-vscode-extension@aae4c55fd9e724685834ff0a9488ad57c8f3ecf1 # v0
         with:
-          pat: ${{ env.OPEN_VSX_TOKEN }}
+          pat: ${{ fromJSON(steps.get-secrets.outputs.secrets).OPEN_VSX_TOKEN }}
           registryUrl: https://open-vsx.org
       - name: Publish to Visual Studio Marketplace
         id: publishToMarketplace
         uses: HaaLeo/publish-vscode-extension@aae4c55fd9e724685834ff0a9488ad57c8f3ecf1 # v0
         with:
-          pat: ${{ env.VS_MARKETPLACE_TOKEN }}
+          pat: ${{ fromJSON(steps.get-secrets.outputs.secrets).VS_MARKETPLACE_TOKEN }}
           registryUrl: https://marketplace.visualstudio.com
       - uses: ncipollo/release-action@440c8c1cb0ed28b9f43e4d1d670870f059653174 # v1
         with:
